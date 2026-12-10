@@ -107,7 +107,7 @@ oc apply -n resource-relationships -f deploy/build.yaml
 
 # Only submit the runtime Dockerfile and compiled assets, not node_modules.
 build_context=$(mktemp -d)
-cp Dockerfile.prebuilt "$build_context/"
+cp Dockerfile.prebuilt nginx.conf "$build_context/"
 cp -R dist "$build_context/"
 oc start-build resource-relationships -n resource-relationships \
   --from-dir="$build_context" --follow --wait
@@ -116,6 +116,8 @@ rm -rf "$build_context"
 export IMAGE=image-registry.openshift-image-registry.svc:5000/resource-relationships/resource-relationships:v0.5.11
 bash scripts/deploy.sh
 ```
+
+The image carries a default `nginx.conf`: HTTPS on 9443 with the serving certificate at `/var/serving-cert/tls.crt` and `tls.key`, as generic console-plugin installers mount it. `deploy/plugin-template.yaml` mounts its own config (certificate at `/var/cert`) over it, so this deployment is unchanged.
 
 The Deployment and ImageStream use the same namespace, allowing the service account's normal same-project image pull authorization. If your cluster disables that default, grant only the needed image-pull access.
 

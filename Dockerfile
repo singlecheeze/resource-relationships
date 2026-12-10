@@ -14,6 +14,9 @@ COPY --from=build /opt/plugin/dist /usr/share/nginx/html
 RUN chmod a+rx /usr /usr/share /usr/share/nginx && \
     find /usr/share/nginx/html -type d -exec chmod 0755 {} + && \
     find /usr/share/nginx/html -type f -exec chmod 0644 {} +
+# A default config: HTTPS on 9443 with the service-CA serving certificate at
+# /var/serving-cert. deploy/plugin-template.yaml still mounts its own config over it.
+COPY nginx.conf /etc/nginx/nginx.conf
 USER 1001
 EXPOSE 9443
 ENTRYPOINT ["nginx", "-e", "stderr", "-g", "daemon off;"]
