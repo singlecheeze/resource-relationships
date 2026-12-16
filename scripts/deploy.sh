@@ -7,8 +7,8 @@ command -v oc >/dev/null
 command -v python3 >/dev/null
 version=$(oc get clusterversion version -o jsonpath='{.status.desired.version}')
 case "$version" in
-  4.22.*) ;;
-  *) echo "This build targets OpenShift 4.22. Detected $version. Align dependencies before deploying." >&2; exit 1 ;;
+  4.22.*|5.0.*) ;;
+  *) echo "This build targets OpenShift 4.22 and 5.0. Detected $version. Align dependencies before deploying." >&2; exit 1 ;;
 esac
 oc create namespace "$PLUGIN_NAMESPACE" --dry-run=client -o yaml | oc apply -f -
 oc process --local -f deploy/plugin-template.yaml -p "IMAGE=$IMAGE" -p "NAMESPACE=$PLUGIN_NAMESPACE" | oc apply -f -

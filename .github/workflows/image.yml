@@ -2,7 +2,8 @@ name: Image
 
 # Checks and builds the plugin on every pull request and push to main. On a
 # version tag (v1.2.3, matching package.json) it also publishes
-#   ghcr.io/<owner>/resource-relationships:<version>-ocp4.22  and  :<version>
+#   ghcr.io/<owner>/resource-relationships:<version>-ocp<minor> for each minor in
+#   OCP_MINORS (one image, several tags)  and  :<version>
 # with the workflow's own GITHUB_TOKEN, so there are no secrets to set up.
 # A published tag is never overwritten: tag a new version instead.
 #
@@ -20,8 +21,8 @@ permissions:
   contents: read
 
 env:
-  # The console this build targets: consolePlugin.dependencies in package.json.
-  OCP_MINOR: "4.22"
+  # The OpenShift minors this build supports: consolePlugin.dependencies in package.json.
+  OCP_MINORS: "4.22 5.0"
 
 jobs:
   image:
@@ -68,13 +69,14 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           repo="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/resource-relationships"
-          for tag in "$VERSION-ocp$OCP_MINOR" "$VERSION"; do
+          tags="$VERSION"; for minor in $OCP_MINORS; do tags="$VERSION-ocp$minor $tags"; done
+          for tag in $tags; do
             if docker manifest inspect "$repo:$tag" >/dev/null 2>&1; then
               echo "::error::$repo:$tag already exists; publish a new version instead"; exit 1
             fi
           done
-          for tag in "$VERSION-ocp$OCP_MINOR" "$VERSION"; do
+          for tag in $tags; do
             docker tag resource-relationships:ci "$repo:$tag"
             docker push "$repo:$tag"
           done
-          echo "Published $repo:$VERSION-ocp$OCP_MINOR and :$VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published $repo with tags: $tags" >> "$GITHUB_STEP_SUMMARY"

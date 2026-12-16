@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 # Run from the directory containing the downloaded ZIP:
 #   bash deploy-resource-relationships.sh
-#   bash deploy-resource-relationships.sh resource-relationships-v0.5.12.zip
+#   bash deploy-resource-relationships.sh resource-relationships-v0.5.13.zip
 # Requires an existing oc login, unzip, python3, and the internal image registry.
 set -euo pipefail
 
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
   echo "Usage: bash $0 [resource-relationships-vVERSION.zip]"
-  echo "Default archive: resource-relationships-v0.5.12.zip"
+  echo "Default archive: resource-relationships-v0.5.13.zip"
   exit 0
 fi
 if (( $# > 1 )); then
   echo "Expected at most one archive filename. Use --help." >&2
   exit 1
 fi
-archive=${1:-resource-relationships-v0.5.12.zip}
+archive=${1:-resource-relationships-v0.5.13.zip}
 for tool in oc unzip python3 mktemp; do
   command -v "$tool" >/dev/null || { echo "Required command missing: $tool" >&2; exit 1; }
 done
@@ -22,7 +22,7 @@ done
 archive=$(python3 -c 'import os,sys; print(os.path.abspath(sys.argv[1]))' "$archive")
 oc whoami >/dev/null
 cluster_version=$(oc get clusterversion version -o jsonpath='{.status.desired.version}')
-[[ $cluster_version == 4.22.* ]] || { echo "This package targets OpenShift 4.22; found $cluster_version." >&2; exit 1; }
+[[ $cluster_version == 4.22.* || $cluster_version == 5.0.* ]] || { echo "This package targets OpenShift 4.22 and 5.0; found $cluster_version." >&2; exit 1; }
 
 # Extract into a clean directory so old files cannot overwrite the new package.
 work_dir=$(mktemp -d)

@@ -21,6 +21,6 @@ spec:
   output:
     to:
       kind: ImageStreamTag
-      name: resource-relationships:v0.5.12
+      name: resource-relationships:v0.5.13
   successfulBuildsHistoryLimit: 2
   failedBuildsHistoryLimit: 2

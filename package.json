@@ -1,7 +1,7 @@
 {
   "name": "resource-relationships",
-  "version": "0.5.12",
-  "description": "Resource relationship explorer and YAML editor for OpenShift 4.22",
+  "version": "0.5.13",
+  "description": "Resource relationship explorer and YAML editor for OpenShift 4.22 and 5.0",
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
@@ -43,14 +43,14 @@
   },
   "consolePlugin": {
     "name": "resource-relationships",
-    "version": "0.5.12",
+    "version": "0.5.13",
     "displayName": "Resource Relationships",
-    "description": "Resource relationship explorer and YAML editor for OpenShift 4.22",
+    "description": "Resource relationship explorer and YAML editor for OpenShift 4.22 and 5.0",
     "exposedModules": {
       "RelationshipsPage": "./components/RelationshipsPage"
     },
     "dependencies": {
-      "@console/pluginAPI": ">=4.22.0-0 <4.23.0-0"
+      "@console/pluginAPI": ">=4.22.0-0 <5.1.0-0"
     }
   },
   "dependencies": {

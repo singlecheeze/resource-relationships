@@ -1,6 +1,6 @@
 # Resource Relationships — OpenShift console plugin
 
-A React 18 / TypeScript / PatternFly 6 console plugin for **OpenShift 4.22**. Browse resources, inspect ownership and references, then right-click an object and choose **Open YAML** to view/edit it in a right-hand pane.
+A React 18 / TypeScript / PatternFly 6 console plugin for **OpenShift 4.22 and 5.0**. Browse resources, inspect ownership and references, then right-click an object and choose **Open YAML** to view/edit it in a right-hand pane.
 
 This is custom demo software, not a Red Hat supported product. The source, dependency lockfile, compiled plugin assets, deployment template, optional in-cluster build configuration, tests, and removal scripts are included. Cluster installation and real API behavior still require verification on your cluster; see `VALIDATION.md`.
 <img width="2528" height="1277" alt="image" src="https://github.com/user-attachments/assets/15c0a7e2-21e0-432d-9028-7000231384f5" />
@@ -93,10 +93,10 @@ Secrets are never listed or opened by this version. Their names appear under **R
 
 ## Install from the published image
 
-Each version tag publishes the plugin image to GitHub Container Registry (see `.github/workflows/image.yml`): `ghcr.io/singlecheeze/resource-relationships:<version>-ocp4.22` and `:<version>`. To deploy it without building anything:
+Each version tag publishes the plugin image to GitHub Container Registry (see `.github/workflows/image.yml`): `ghcr.io/singlecheeze/resource-relationships:<version>-ocp4.22`, `:<version>-ocp5.0` (the same image) and `:<version>`. To deploy it without building anything:
 
 ```bash
-export IMAGE=ghcr.io/singlecheeze/resource-relationships:0.5.12-ocp4.22
+export IMAGE=ghcr.io/singlecheeze/resource-relationships:0.5.13-ocp4.22   # or -ocp5.0 on OpenShift 5.0
 bash scripts/deploy.sh
 ```
 
@@ -104,12 +104,12 @@ The image also carries a default HTTPS config on port 9443 (certificate at `/var
 
 ## Quick deployment: build inside OpenShift using included assets
 
-Prerequisites: OpenShift 4.22, `oc`, Python 3, cluster-admin access for installing/enabling the plugin, a working internal image registry, and build-node access to the UBI nginx image. The build tools need no access to etcd. No Helm installation is required.
+Prerequisites: OpenShift 4.22 or 5.0, `oc`, Python 3, cluster-admin access for installing/enabling the plugin, a working internal image registry, and build-node access to the UBI nginx image. The build tools need no access to etcd. No Helm installation is required.
 
 Extract this archive and enter its directory:
 
 ```bash
-unzip resource-relationships-v0.5.12.zip
+unzip resource-relationships-v0.5.13.zip
 cd resource-relationships
 oc login https://api.YOUR-CLUSTER:6443
 
@@ -124,7 +124,7 @@ oc start-build resource-relationships -n resource-relationships \
   --from-dir="$build_context" --follow --wait
 rm -rf "$build_context"
 
-export IMAGE=image-registry.openshift-image-registry.svc:5000/resource-relationships/resource-relationships:v0.5.12
+export IMAGE=image-registry.openshift-image-registry.svc:5000/resource-relationships/resource-relationships:v0.5.13
 bash scripts/deploy.sh
 ```
 
@@ -147,7 +147,7 @@ If the build fails, inspect `oc logs -n resource-relationships build/BUILD-NAME`
 This performs the full source build in a container. It needs network access to npm and the UBI registries.
 
 ```bash
-export IMAGE=quay.io/YOUR-ORGANIZATION/resource-relationships:v0.5.11
+export IMAGE=quay.io/YOUR-ORGANIZATION/resource-relationships:v0.5.13
 podman build --platform linux/amd64 -t "$IMAGE" .
 podman push "$IMAGE"
 bash scripts/deploy.sh
@@ -259,7 +259,7 @@ npm run test:ui
 - Only discovered preferred API versions are offered. Custom APIs that cannot be discovered/listed are reported or absent.
 - Uses the host console CodeEditor with YAML highlighting and scoped schema suggestions. No diff viewer.
 - UI strings are English. Theme colors follow PatternFly tokens.
-- OpenShift 4.22 compatibility is declared as `>=4.22.0-0 <4.23.0-0`. Rebuild and test against the matching console template/SDK before widening it. Installing a plugin is not a guarantee of compatibility after a console upgrade.
+- OpenShift compatibility is declared as `>=4.22.0-0 <5.1.0-0`: OpenShift 4.22 and 5.0. The OpenShift 5.0 console (console 4.23) resolves the plugin API as the cluster version, for example 5.0.4; this build, made with the 4.22 SDK, was loaded and used on an OpenShift 5.0.4 console (tree, YAML editor, server validation, save, conflict handling). Rebuild and test against the matching console template/SDK before widening it further. Installing a plugin is not a guarantee of compatibility after a console upgrade.
 
 ## Troubleshooting and removal
 

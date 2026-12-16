@@ -1,29 +1,27 @@
-# Resource Relationships v0.5.12 for OpenShift 4.22
+# Resource Relationships v0.5.13 for OpenShift 4.22 and 5.0
 
-This patch release updates packaging and image distribution. The plugin UI and resource handling are unchanged from v0.5.11.
+This release adds OpenShift 5.0. The plugin UI and resource handling are unchanged from v0.5.12.
 
-- Restores reproducible dependency installation by correcting the http-parser-js lockfile entry to 0.5.10.
-- Adds default nginx HTTPS service on port 9443 with certificates under /var/serving-cert. The bundled deployment keeps its existing ConfigMap and /var/cert mount.
-- Adds automatic image builds and checks. Version tags publish both an OpenShift-specific image and a short version tag to GitHub Container Registry.
+- Declares the console plugin API as `>=4.22.0-0 <5.1.0-0`. The OpenShift 5.0 console resolves it as the cluster version (for example 5.0.4), which the previous `<4.23.0-0` range refused, so the plugin did not load there.
+- Publishes the same image as `0.5.13-ocp4.22` and `0.5.13-ocp5.0`, plus `0.5.13`.
+- The deployment scripts accept OpenShift 4.22 and 5.0 clusters.
+
+Validated on OpenShift 5.0.4: the plugin loads, the tree loads, a resource opens in the console YAML editor, server validation and a confirmed save succeed, and an external change is reported as a conflict.
 
 ## Install from the published image
 
-Once the image is available, run these commands from the extracted resource-relationships directory while logged in to OpenShift 4.22.
-
 ```bash
-export IMAGE=ghcr.io/singlecheeze/resource-relationships:0.5.12-ocp4.22
+export IMAGE=ghcr.io/singlecheeze/resource-relationships:0.5.13-ocp4.22   # or -ocp5.0 on OpenShift 5.0
 bash scripts/deploy.sh
 ```
 
 ## Build in OpenShift from the prebuilt ZIP
 
-From the directory containing the release ZIP, run the following commands. Use the attached prebuilt archive for this method. Automatically generated GitHub source archives omit dist.
-
 ```bash
-unzip -p resource-relationships-v0.5.12.zip resource-relationships/deploy-resource-relationships.sh > deploy-resource-relationships.sh
-bash deploy-resource-relationships.sh resource-relationships-v0.5.12.zip
+unzip -p resource-relationships-v0.5.13.zip resource-relationships/deploy-resource-relationships.sh > deploy-resource-relationships.sh
+bash deploy-resource-relationships.sh resource-relationships-v0.5.13.zip
 ```
 
 Save drafts before refreshing the console. After rollout, check Home → Resource Relationships and confirm a resource opens in the YAML editor.
 
-[Changes since v0.5.11](https://github.com/singlecheeze/resource-relationships/compare/v0.5.11...v0.5.12)
+[Changes since v0.5.12](https://github.com/singlecheeze/resource-relationships/compare/v0.5.12...v0.5.13)
